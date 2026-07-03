@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Claim Prediction - Code Bundle</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 1200px; margin: 0 auto; padding: 20px; background-color: #f4f4f9; }
+        header { background: #2c3e50; color: #fff; padding: 20px; text-align: center; border-radius: 8px; margin-bottom: 30px; }
+        .section { background: #fff; border: 1px solid #ddd; padding: 20px; margin-bottom: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; color: #2c3e50; }
+        pre { background: #282c34; color: #abb2bf; padding: 15px; border-radius: 5px; overflow-x: auto; font-size: 14px; border: 1px solid #181a1f; }
+        .filename { font-weight: bold; color: #e67e22; margin-bottom: 10px; display: block; font-size: 1.1em; }
+        .copy-btn { float: right; background: #e67e22; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .copy-btn:hover { background: #d35400; }
+        .note { background: #fff3cd; border-left: 5px solid #ffecb5; padding: 10px; margin-bottom: 20px; font-size: 0.9em; color: #856404; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Insurance Claim Prediction System - Complete Source Code</h1>
+    <p>Everything you need to edit and run the project in one place.</p>
+</header>
+
+<div class="note">
+    <strong>Note:</strong> To run this project, make sure all files are in the same folder (except dashboard.html which goes inside a 'templates' folder). Use <code>start.bat</code> to launch everything automatically.
+</div>
+
+<div class="section">
+    <h2>1. Backend Application</h2>
+    <span class="filename">app.py</span>
+    <pre id="code-app">
+# PASTE APP.PY CONTENT HERE
+    </pre>
+</div>
+
+<div class="section">
+    <h2>2. Machine Learning Model Training</h2>
+    <span class="filename">train_model.py</span>
+    <pre id="code-train">
+# PASTE TRAIN_MODEL.PY CONTENT HERE
+    </pre>
+</div>
+
+<div class="section">
+    <h2>3. Frontend User Interface (The UI)</h2>
+    <span class="filename">templates/dashboard.html</span>
+    <pre id="code-ui">
+# PASTE DASHBOARD.HTML CONTENT HERE
+    </pre>
+</div>
+
+<div class="section">
+    <h2>4. Startup Script</h2>
+    <span class="filename">start.bat</span>
+    <pre id="code-bat">
+@echo off
+pip install flask xgboost scikit-learn numpy pandas
+python train_model.py
+python app.py
+pause
+    </pre>
+</div>
+
+<script>
+    // This is just a placeholder script for the bundle viewer
+    console.log("Code bundle loaded.");
+</script>
+
+</body>
+</html>

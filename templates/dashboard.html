@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Insurance Claim Prediction | Check Eligibility</title>
+  <meta name="description" content="Enter your insurance card details to get AI-powered claim approval prediction in Oman." />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ─── Tokens ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    :root {
+      --bg-deep:   #060B1A;
+      --bg-mid:    #0D1530;
+      --card-bg:   rgba(255,255,255,0.04);
+      --card-bdr:  rgba(255,255,255,0.10);
+      --accent-1:  #6C63FF;
+      --accent-2:  #00C8FF;
+      --accent-3:  #00E5A0;
+      --danger:    #FF4D6D;
+      --text-hi:   #F0F4FF;
+      --text-lo:   #8892B0;
+      --shadow:    0 24px 64px rgba(0,0,0,0.55);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --t:         0.25s ease;
+    }
+
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-hi);
+      min-height: 100vh;
+    }
+
+    /* ─── High-Impact Medical Background ────────────────────────── */
+    .bg-image {
+      position: fixed; inset: 0; z-index: -1;
+      background: 
+        linear-gradient(135deg, rgba(6, 11, 26, 0.85) 0%, rgba(6, 11, 26, 0.7) 100%),
+        url('https://images.unsplash.com/photo-1538108149393-fdfd81895907?auto=format&fit=crop&q=80&w=2028');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .bg-overlay {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(circle at 20% 30%, rgba(108,99,255,0.15) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* ─── Navbar ─────────────────────────────────────────────── */
+    .navbar {
+      position: sticky; top:0; z-index:100;
+      background: rgba(6,11,26,.85);
+      border-bottom: 1px solid var(--card-bdr);
+      backdrop-filter: blur(20px);
+      padding: 0 40px; height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand {
+      display:flex; align-items:center; gap:10px;
+      font-family:'Outfit',sans-serif; font-weight:700; font-size:1.25rem;
+    }
+    .nav-icon {
+      width:38px; height:38px; border-radius:10px;
+      background:linear-gradient(135deg,#6C63FF,#00C8FF);
+      display:flex; align-items:center; justify-content:center; font-size:1.1rem;
+    }
+    .nav-right { display:flex; align-items:center; gap:14px; }
+    .nav-user {
+      display:flex; align-items:center; gap:10px;
+      background: var(--card-bg); border:1px solid var(--card-bdr);
+      border-radius:50px; padding:6px 14px 6px 8px;
+    }
+    .avatar {
+      width:30px; height:30px; border-radius:50%;
+      background:linear-gradient(135deg,#6C63FF,#00C8FF);
+      display:flex; align-items:center; justify-content:center;
+      font-size:.8rem; font-weight:700; color:#fff;
+    }
+    .nav-user-name { font-size:.85rem; font-weight:500; color:var(--text-hi); }
+    .btn-logout {
+      background:transparent; border:1px solid var(--card-bdr); border-radius:8px;
+      color:var(--text-lo); padding:7px 14px; font-size:.8rem; font-family:inherit;
+      cursor:pointer; transition:all var(--t);
+    }
+    .btn-logout:hover { border-color:#FF4D6D; color:#FF4D6D; }
+
+    /* ─── Main Layout ────────────────────────────────────────── */
+    .main {
+      position:relative; z-index:1;
+      max-width:1200px; margin:0 auto;
+      padding:48px 24px 80px;
+    }
+
+    /* ─── Page Header ────────────────────────────────────────── */
+    .page-header { margin-bottom:40px; }
+    .page-header h1 {
+      font-family:'Outfit',sans-serif; font-size:2.2rem; font-weight:800;
+    }
+    .page-header h1 span {
+      background:linear-gradient(135deg,#6C63FF 0%,#00C8FF 60%,#00E5A0 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .page-header p { color:var(--text-lo); margin-top:8px; font-size:.95rem; }
+
+    /* ─── Two-column grid ────────────────────────────────────── */
+    .grid-2 {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:28px;
+      align-items:start;
+    }
+    @media(max-width:880px){ .grid-2{ grid-template-columns:1fr; } }
+
+    /* ─── Card ───────────────────────────────────────────────── */
+    .card {
+      background:var(--card-bg);
+      border:1px solid var(--card-bdr);
+      border-radius:var(--radius-lg);
+      padding:32px;
+      backdrop-filter:blur(16px);
+      box-shadow:var(--shadow);
+    }
+    .card-header {
+      display:flex; align-items:center; gap:12px; margin-bottom:28px;
+    }
+    .card-icon {
+      width:44px; height:44px; border-radius:12px; flex-shrink:0;
+      background:linear-gradient(135deg,rgba(108,99,255,.35),rgba(0,200,255,.25));
+      display:flex; align-items:center; justify-content:center; font-size:1.25rem;
+    }
+    .card-title { font-family:'Outfit',sans-serif; font-size:1.15rem; font-weight:700; }
+    .card-sub   { font-size:.8rem; color:var(--text-lo); margin-top:2px; }
+
+    /* ─── Form ───────────────────────────────────────────────── */
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:500px){ .form-row{ grid-template-columns:1fr; } }
+
+    .form-group { margin-bottom:18px; }
+    .form-label {
+      display:block; font-size:.78rem; font-weight:600; letter-spacing:.05em;
+      text-transform:uppercase; color:var(--text-lo); margin-bottom:8px;
+    }
+    .form-input, .form-select {
+      width:100%; background:rgba(255,255,255,.06);
+      border:1px solid var(--card-bdr);
+      border-radius:var(--radius-md); padding:13px 16px;
+      color:var(--text-hi); font-size:.93rem; font-family:inherit;
+      transition:border-color var(--t), box-shadow var(--t);
+      outline:none; appearance:none;
+    }
+    .form-select option { background:#0D1530; }
+    .form-input::placeholder { color:var(--text-lo); }
+    .form-input:focus, .form-select:focus {
+      border-color:var(--accent-1);
+      box-shadow:0 0 0 3px rgba(108,99,255,.18);
+    }
+
+    /* ─── Category Tab Selector ─────────────────────────────── */
+    .cat-tabs { display:flex; gap:8px; margin-bottom:12px; }
+    .cat-tab {
+      flex:1; padding:11px 6px; border-radius:var(--radius-md);
+      border:2px solid var(--card-bdr);
+      background:rgba(255,255,255,.03);
+      color:var(--text-lo); font-family:inherit; font-size:.88rem;
+      font-weight:700; cursor:pointer; text-align:center;
+      transition:all var(--t); letter-spacing:.04em;
+    }
+    .cat-tab:hover { border-color:rgba(255,255,255,.3); color:var(--text-hi); }
+    .cat-tab.tab-active-A { border-color:#6C63FF; background:rgba(108,99,255,.18); color:#A99CFF; }
+    .cat-tab.tab-active-B { border-color:#00C896; background:rgba(0,200,150,.15); color:#00E5A0; }
+    .cat-tab.tab-active-C { border-color:#FF6B6B; background:rgba(255,107,107,.15); color:#FF8A8A; }
+    .cat-tab .cat-letter { font-size:1.2rem; display:block; margin-bottom:3px; }
+    .cat-tab .cat-sub    { font-size:.65rem; font-weight:500; opacity:.7; display:block; }
+
+    /* ─── Hospital Detail Panel ──────────────────────────────── */
+    .hosp-detail-panel {
+      display:none;
+      border-radius:var(--radius-md);
+      border:2px solid var(--card-bdr);
+      background:rgba(255,255,255,.04);
+      padding:18px 20px;
+      animation:panelIn .3s ease forwards;
+    }
+    @keyframes panelIn {
+      from { opacity:0; transform:translateY(-8px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .hosp-detail-panel.show { display:block; }
+    .hosp-detail-panel.panel-A { border-color:#6C63FF; background:rgba(108,99,255,.07); }
+    .hosp-detail-panel.panel-B { border-color:#00C896; background:rgba(0,200,150,.06); }
+    .hosp-detail-panel.panel-C { border-color:#FF6B6B; background:rgba(255,107,107,.06); }
+
+    .hdp-top { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+    .hdp-icon {
+      width:52px; height:52px; border-radius:14px; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-size:1.6rem;
+    }
+    .hdp-name  { font-family:'Outfit',sans-serif; font-size:1.1rem; font-weight:800; }
+    .hdp-spec  { font-size:.78rem; color:var(--text-lo); margin-top:3px; }
+    .hdp-stars { color:#FFD166; font-size:.78rem; margin-top:4px; letter-spacing:2px; }
+    .hdp-chips { display:flex; gap:10px; flex-wrap:wrap; }
+    .hdp-chip {
+      background:rgba(255,255,255,.07); border:1px solid var(--card-bdr);
+      border-radius:8px; padding:7px 13px;
+      font-size:.78rem; color:var(--text-lo);
+      display:flex; align-items:center; gap:6px;
+    }
+    .hdp-chip strong { color:var(--text-hi); }
+    .hdp-msg {
+      margin-top:12px; font-size:.82rem; font-weight:600;
+      padding:10px 14px; border-radius:8px;
+    }
+    .hdp-msg-A { background:rgba(108,99,255,.12); color:#A99CFF; }
+    .hdp-msg-B { background:rgba(0,200,150,.10); color:#00E5A0; }
+    .hdp-msg-C { background:rgba(255,107,107,.10); color:#FF8A8A; }
+
+    /* ─── Submit Button ──────────────────────────────────────── */
+    .btn-predict {
+      width:100%; padding:16px; border-radius:var(--radius-md);
+      background:linear-gradient(135deg,#6C63FF,#00A8E8);
+      color:#fff; font-size:1rem; font-weight:700; font-family:inherit;
+      border:none; cursor:pointer;
+      transition:transform var(--t), box-shadow var(--t), opacity var(--t);
+      box-shadow:0 8px 28px rgba(108,99,255,.4);
+      position:relative; overflow:hidden;
+    }
+    .btn-predict::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.12));
+      transform:translateX(-100%); transition:transform .4s;
+    }
+    .btn-predict:hover::after { transform:translateX(0); }
+    .btn-predict:hover { transform:translateY(-2px); box-shadow:0 14px 36px rgba(108,99,255,.5); }
+    .btn-predict:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+    .btn-reset {
+      width:100%; padding:14px; border-radius:var(--radius-md);
+      background:rgba(255,255,255,.05); border:1px solid var(--card-bdr);
+      color:var(--text-lo); font-size:.9rem; font-weight:600; font-family:inherit;
+      cursor:pointer; transition:all var(--t); margin-top:12px;
+    }
+    .btn-reset:hover { background:rgba(255,255,255,.1); color:var(--text-hi); border-color:rgba(255,255,255,.3); }
+
+    /* Spinner */
+    .spinner {
+      display:none; width:20px; height:20px;
+      border:2px solid rgba(255,255,255,.3);
+      border-top-color:#fff; border-radius:50%;
+      animation:spin .7s linear infinite;
+    }
+    @keyframes spin{ to{ transform:rotate(360deg); } }
+
+    /* ─── Result Card ────────────────────────────────────────── */
+    .result-card {
+      display:none;
+      animation:fadeSlide .5s ease forwards;
+    }
+    @keyframes fadeSlide {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    /* ─── Probability Ring ───────────────────────────────────── */
+    .prob-section { text-align:center; margin-bottom:32px; }
+    .ring-wrap { position:relative; width:180px; height:180px; margin:0 auto 16px; }
+    .ring-svg { transform:rotate(-90deg); }
+    .ring-track { fill:none; stroke:rgba(255,255,255,.07); stroke-width:12; }
+    .ring-progress {
+      fill:none; stroke-width:12; stroke-linecap:round;
+      stroke-dasharray:440; stroke-dashoffset:440;
+      transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1),
+                 stroke var(--t);
+    }
+    .ring-value {
+      position:absolute; inset:0;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+    }
+    .ring-pct {
+      font-family:'Outfit',sans-serif; font-size:2.6rem; font-weight:800;
+      background:linear-gradient(135deg,#6C63FF,#00C8FF);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .ring-label { font-size:.72rem; color:var(--text-lo); font-weight:500; letter-spacing:.06em; text-transform:uppercase; }
+    .prob-title { font-size:1rem; font-weight:600; color:var(--text-hi); }
+    .prob-sub   { font-size:.82rem; color:var(--text-lo); margin-top:4px; }
+
+    /* ─── Status Bar ─────────────────────────────────────────── */
+    .status-bar {
+      border-radius:var(--radius-md); padding:16px 20px;
+      margin-bottom:28px; border-left:4px solid;
+      display:flex; align-items:flex-start; gap:14px;
+      font-size:.9rem; line-height:1.6;
+    }
+    .status-bar.eligible  { background:rgba(0,229,160,.08); border-color:#00E5A0; color:#A0FFD9; }
+    .status-bar.ineligible{ background:rgba(255,77,109,.08); border-color:#FF4D6D; color:#FFB3C1; }
+    .status-icon { font-size:1.4rem; flex-shrink:0; margin-top:1px; }
+
+    /* ─── Hospital Cards ─────────────────────────────────────── */
+    .hosp-section h3 { font-size:.9rem; font-weight:700; text-transform:uppercase;
+                       letter-spacing:.06em; color:var(--text-lo); margin-bottom:16px; }
+    .hosp-card {
+      border:1px solid var(--card-bdr); border-radius:var(--radius-md);
+      padding:18px 20px; margin-bottom:12px;
+      display:flex; align-items:center; gap:16px;
+      transition:border-color var(--t), transform var(--t), box-shadow var(--t);
+      background:rgba(255,255,255,.03);
+    }
+    .hosp-card.recommended {
+      border-color:var(--accent-3);
+      box-shadow:0 0 24px rgba(0,229,160,.12);
+      background:rgba(0,229,160,.05);
+    }
+    .hosp-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.35); }
+
+    .hosp-icon {
+      width:46px; height:46px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.4rem; flex-shrink:0;
+    }
+    .hosp-info { flex:1; }
+    .hosp-name { font-weight:700; font-size:.97rem; }
+    .hosp-spec { font-size:.78rem; color:var(--text-lo); margin-top:3px; }
+    .hosp-loc  { font-size:.76rem; color:var(--text-lo); }
+    .hosp-badge {
+      font-size:.7rem; font-weight:700; letter-spacing:.05em;
+      padding:4px 10px; border-radius:50px; text-transform:uppercase;
+    }
+    .badge-rec  { background:rgba(0,229,160,.2); color:#00E5A0; }
+    .badge-avail{ background:rgba(255,255,255,.07); color:var(--text-lo); }
+
+    /* Stars */
+    .stars { color:#FFD166; font-size:.75rem; margin-top:3px; letter-spacing:2px; }
+
+    /* ─── Info Strip ─────────────────────────────────────────── */
+    .info-strip {
+      display:flex; gap:14px; flex-wrap:wrap; margin-top:24px;
+    }
+    .info-chip {
+      background:rgba(255,255,255,.05); border:1px solid var(--card-bdr);
+      border-radius:8px; padding:8px 14px;
+      font-size:.78rem; color:var(--text-lo);
+      display:flex; align-items:center; gap:6px;
+    }
+    .info-chip strong { color:var(--text-hi); }
+
+    /* ─── Tips Panel ─────────────────────────────────────────── */
+    .tips-panel {
+      margin-top:32px; padding:20px;
+      background:rgba(108,99,255,.08);
+      border:1px solid rgba(108,99,255,.2);
+      border-radius:var(--radius-md);
+    }
+    .tips-panel h4 { font-size:.9rem; font-weight:700; color:#A99CFF; margin-bottom:12px; }
+    .tips-panel ul { list-style:none; }
+    .tips-panel li { font-size:.82rem; color:var(--text-lo); margin-bottom:8px; display:flex; gap:8px; }
+    .tips-panel li::before { content:'→'; color:#6C63FF; flex-shrink:0; }
+
+    /* ─── Reset Button ───────────────────────────────────────── */
+    .btn-reset {
+      width:100%; margin-top:20px; padding:13px;
+      background:transparent; border:1px solid var(--card-bdr);
+      border-radius:var(--radius-md); color:var(--text-lo);
+      font-family:inherit; font-size:.9rem; font-weight:500;
+      cursor:pointer; transition:all var(--t);
+    }
+    .btn-reset:hover { border-color:var(--accent-2); color:var(--accent-2); }
+
+    /* ─── How It Works ───────────────────────────────────────── */
+    .how-section { margin-top:40px; }
+    .how-section h2 {
+      font-family:'Outfit',sans-serif; font-size:1.4rem; font-weight:700;
+      margin-bottom:20px; text-align:center;
+    }
+    .steps-grid { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+    .step {
+      flex:1; min-width:180px; max-width:220px;
+      background:var(--card-bg); border:1px solid var(--card-bdr);
+      border-radius:var(--radius-md); padding:24px 20px; text-align:center;
+    }
+    .step-num {
+      width:36px; height:36px; border-radius:10px; margin:0 auto 14px;
+      background:linear-gradient(135deg,rgba(108,99,255,.35),rgba(0,200,255,.25));
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:.95rem; color:#A99CFF;
+    }
+    .step-icon { font-size:1.8rem; margin-bottom:10px; }
+    .step-title { font-weight:700; font-size:.9rem; margin-bottom:6px; }
+    .step-desc  { font-size:.78rem; color:var(--text-lo); line-height:1.6; }
+
+    /* ─── Footer ─────────────────────────────────────────────── */
+    .footer {
+      position:relative; z-index:1;
+      text-align:center; padding:24px;
+      border-top:1px solid var(--card-bdr);
+      font-size:.78rem; color:var(--text-lo);
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-image"></div>
+<div class="bg-overlay"></div>
+<div class="grid-lines"></div>
+
+<!-- ── Navbar ─────────────────────────────────────────────────────── -->
+<nav class="navbar">
+    Insurance Claim Prediction
+  </div>
+  <div class="nav-right">
+    <div class="nav-user">
+      <div class="avatar" id="navAvatar">A</div>
+      <span class="nav-user-name" id="navName">Patient</span>
+    </div>
+    <a href="/logout"><button class="btn-logout">Sign Out</button></a>
+  </div>
+</nav>
+
+<!-- ── Main Content ───────────────────────────────────────────────── -->
+<main class="main">
+
+  <div class="page-header">
+    <h1>Insurance Claim <span>Prediction</span></h1>
+    <p>Enter your insurance details below to get an AI-powered claim approval prediction.</p>
+  </div>
+
+  <div class="grid-2">
+
+    <!-- LEFT: Form Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📋</div>
+        <div>
+          <div class="card-title">Insurance Card Details</div>
+          <div class="card-sub">Fill all fields for accurate prediction</div>
+        </div>
+      </div>
+
+      <form id="predictionForm">
+
+        <!-- Card Category Tabs + Hospital Detail Panel -->
+        <div class="form-group">
+          <label class="form-label">Insurance Card Category</label>
+
+          <!-- Step 1: Three category tabs -->
+          <div class="cat-tabs">
+            <button type="button" class="cat-tab" id="pill-A" onclick="selectCard('A')">
+              <span class="cat-letter">A</span>
+              <span class="cat-sub">Premium</span>
+            </button>
+            <button type="button" class="cat-tab" id="pill-B" onclick="selectCard('B')">
+              <span class="cat-letter">B</span>
+              <span class="cat-sub">Standard</span>
+            </button>
+            <button type="button" class="cat-tab" id="pill-C" onclick="selectCard('C')">
+              <span class="cat-letter">C</span>
+              <span class="cat-sub">Basic</span>
+            </button>
+          </div>
+
+          <!-- Step 2: Hospital detail panels (one shown at a time) -->
+
+          <!-- Panel A — Premium -->
+          <div class="hosp-detail-panel panel-A" id="panel-A">
+            <div class="hdp-top">
+              <div class="hdp-icon" style="background:rgba(108,99,255,.2);color:#A99CFF;">💳</div>
+              <div>
+                <div class="hdp-name">Premium Plan</div>
+                <div class="hdp-spec">Comprehensive Coverage</div>
+              </div>
+            </div>
+            <div class="hdp-chips">
+              <div class="hdp-chip">💳 <strong>Premium (A)</strong></div>
+              <div class="hdp-chip">💰 Min. claim > <strong>500 OMR</strong></div>
+            </div>
+            <div class="hdp-msg hdp-msg-A">AI will predict your eligibility based on Policy and Resident ID.</div>
+          </div>
+
+          <!-- Panel B — Standard -->
+          <div class="hosp-detail-panel panel-B" id="panel-B">
+            <div class="hdp-top">
+              <div class="hdp-icon" style="background:rgba(0,200,150,.18);color:#00E5A0;">💳</div>
+              <div>
+                <div class="hdp-name">Standard Plan</div>
+                <div class="hdp-spec">Standard Healthcare Access</div>
+              </div>
+            </div>
+            <div class="hdp-chips">
+              <div class="hdp-chip">💳 <strong>Standard (B)</strong></div>
+              <div class="hdp-chip">💰 Min. claim > <strong>300 OMR</strong></div>
+            </div>
+            <div class="hdp-msg hdp-msg-B">AI will predict your eligibility based on Policy and Resident ID.</div>
+          </div>
+
+          <!-- Panel C — Basic -->
+          <div class="hosp-detail-panel panel-C" id="panel-C">
+            <div class="hdp-top">
+              <div class="hdp-icon" style="background:rgba(255,107,107,.18);color:#FF8A8A;">💳</div>
+              <div>
+                <div class="hdp-name">Basic Plan</div>
+                <div class="hdp-spec">Essential Medical Services</div>
+              </div>
+            </div>
+            <div class="hdp-chips">
+              <div class="hdp-chip">💳 <strong>Basic (C)</strong></div>
+              <div class="hdp-chip">💰 Min. claim > <strong>100 OMR</strong></div>
+            </div>
+            <div class="hdp-msg hdp-msg-C">AI will predict your eligibility based on Policy and Resident ID.</div>
+          </div>
+
+          <input type="hidden" id="cardType" value="" />
+        </div>
+        
+        <!-- Card Holder Name -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="firstName">First Name</label>
+            <input class="form-input" type="text" id="firstName"
+                   placeholder="e.g. Ahmed" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lastName">Last Name</label>
+            <input class="form-input" type="text" id="lastName"
+                   placeholder="e.g. Al Balushi" />
+          </div>
+        </div>
+
+        <!-- Card Number -->
+        <div class="form-group">
+          <label class="form-label" for="cardNumber">Card / Policy Number</label>
+          <input class="form-input" type="text" id="cardNumber"
+                 placeholder="e.g. OMN-2026-4872634" maxlength="20" />
+        </div>
+
+        <!-- Insurance Payer + Policy Type -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="insProvider">Insurance Payer</label>
+            <select class="form-select" id="insProvider">
+              <option value="">Select payer</option>
+              <option value="Oman Insurance">Oman Insurance</option>
+              <option value="AXA Gulf">AXA Gulf</option>
+              <option value="National Life">National Life</option>
+              <option value="Al Madina">Al Madina</option>
+              <option value="Dhofar Insurance">Dhofar Insurance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="policyType">Policy Type</label>
+            <select class="form-select" id="policyType">
+              <option value="Basic">Basic</option>
+              <option value="Standard">Standard</option>
+              <option value="Premium">Premium</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Age + Resident ID -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="patientAge">Age (years)</label>
+            <input class="form-input" type="number" id="patientAge"
+                   placeholder="e.g. 35" min="1" max="120" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="residentId">Resident ID Number</label>
+            <input class="form-input" type="text" id="residentId"
+                   placeholder="e.g. 1234567" maxlength="7" pattern="\d{7}" />
+          </div>
+        </div>
+
+        <!-- Speciality -->
+        <div class="form-group">
+          <label class="form-label" for="diagnosis">Speciality</label>
+          <select class="form-select" id="diagnosis">
+            <option value="">Select speciality</option>
+            <option value="internal medicine">Internal Medicine</option>
+            <option value="orthopedic">Orthopedic</option>
+            <option value="gynecology">Gynecology</option>
+            <option value="general">General</option>
+            <option value="diabetes">Diabetes</option>
+            <option value="hypertension">Hypertension</option>
+            <option value="cardiac">Cardiac</option>
+            <option value="respiratory">Respiratory</option>
+            <option value="gastrointestinal">Gastrointestinal</option>
+            <option value="neurological">Neurological</option>
+            <option value="oncology">Oncology</option>
+            <option value="renal">Renal</option>
+          </select>
+        </div>
+
+
+        <!-- Submit -->
+        <button type="button" class="btn-predict" id="btnPredict" onclick="runPrediction()">
+          <span id="btnText">🔍 Predict Claim Eligibility</span>
+          <div class="spinner" id="spinner"></div>
+        </button>
+
+        <button type="button" class="btn-reset" onclick="resetForm()">
+          ↺ Reset All Fields
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- RIGHT: Result Card -->
+    <div>
+      <!-- Placeholder when no result yet -->
+      <div id="resultPlaceholder" class="card" style="text-align:center;padding:60px 32px;">
+        <div style="font-size:4rem;margin-bottom:20px;">📋</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:10px;">
+          Your Results Will Appear Here
+        </div>
+        <div style="color:var(--text-lo);font-size:.9rem;line-height:1.7;">
+          Fill in your insurance card details on the left and click
+          <strong style="color:var(--text-hi);">Predict Claim Eligibility</strong>
+          to get your AI-powered prediction.
+        </div>
+       
+          <div style="background:rgba(0,229,160,.08);border:1px solid rgba(0,229,160,.2);border-radius:10px;padding:12px 18px;font-size:.82rem;color:#00E5A0;">
+            ⚡ Real-time Processing
+          </div>
+         
+      </div>
+
+      <!-- Actual Result (hidden until prediction) -->
+      <div id="resultCard" class="card result-card">
+        <div class="card-header">
+          <div class="card-icon" id="resultIcon">✅</div>
+          <div>
+            <div class="card-title">Prediction Result</div>
+            <div class="card-sub" id="resultSub">AI XGBoost Analysis</div>
+          </div>
+        </div>
+
+        <!-- Probability Ring -->
+        <div class="prob-section">
+          <div class="ring-wrap">
+            <svg class="ring-svg" width="180" height="180" viewBox="0 0 160 160">
+              <circle class="ring-track" cx="80" cy="80" r="70"/>
+              <circle class="ring-progress" id="ringProgress" cx="80" cy="80" r="70"
+                      stroke="url(#ringGrad)" />
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%"   stop-color="#6C63FF"/>
+                  <stop offset="50%"  stop-color="#00C8FF"/>
+                  <stop offset="100%" stop-color="#00E5A0"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="ring-value">
+              <span class="ring-pct" id="ringPct">0%</span>
+              <span class="ring-label">Approval</span>
+            </div>
+          </div>
+          <div class="prob-title" id="probTitle">Claim Approval Probability</div>
+          <div class="prob-sub" id="probSub">AI Confidence Score</div>
+        </div>
+
+        <!-- Status Message -->
+        <div class="status-bar" id="statusBar">
+          <span class="status-icon" id="statusIcon">✅</span>
+          <span id="statusMsg"></span>
+        </div>
+
+        <!-- Result Info Chips -->
+        <div class="info-strip" id="infoStrip"></div>
+
+        <!-- Reset Button -->
+        <button class="btn-reset" onclick="resetForm()">← Check Another Eligibility</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- How It Works -->
+  <div class="how-section">
+    <h2>How the Claim Prediction System Works</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon">🔐</div>
+        <div class="step-title">Secure Login</div>
+        <div class="step-desc">Sign in with your Gmail account. No passwords stored.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon">💳</div>
+        <div class="step-title">Enter Insurance Card Details</div>
+        <div class="step-desc">Provide your insurance card type, Resident ID and diagnosis.</div>
+      </div>
+      
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-icon">📋</div>
+        <div class="step-title">Get Decision</div>
+        <div class="step-desc">Receive instant AI-driven approval probability for your claim.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+  © 2026 Insurance Claim Prediction · Oman Health Insurance AI · Built for real-time claim eligibility checking
+</footer>
+
+<script>
+  /* ── Hospitals catalog (mirrors backend) ── */
+  const HOSPITALS = {
+    A: { name:"Kims Health Hospital",    threshold:500, color:"#6C63FF", icon:"🏥" },
+    B: { name:"Aster Hospital",         threshold:300, color:"#00C896", icon:"🏥" },
+    C: { name:"Badr Al Samaa Hospital", threshold:100, color:"#FF6B6B", icon:"🏥" },
+  };
+  const ALL_HOSP_ORDER = ["A","B","C"];
+
+  let selectedCard = "";
+
+  /* ── Set user initials in navbar ── */
+  window.addEventListener('DOMContentLoaded', () => {
+    const name = document.getElementById("navName").textContent;
+    const initials = name.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
+    document.getElementById("navAvatar").textContent = initials || "P";
+  });
+
+  /* ── Category tab + Hospital panel selection ── */
+  function selectCard(type) {
+    selectedCard = type;
+    ALL_HOSP_ORDER.forEach(t => {
+      // Tabs
+      const tab   = document.getElementById("pill-"+t);
+      const panel = document.getElementById("panel-"+t);
+      tab.classList.remove("tab-active-A","tab-active-B","tab-active-C");
+      panel.classList.remove("show");
+    });
+    // Activate selected
+    document.getElementById("pill-"+type).classList.add("tab-active-"+type);
+    const activePanel = document.getElementById("panel-"+type);
+    activePanel.classList.add("show");
+    // Re-trigger animation
+    activePanel.style.animation = "none";
+    activePanel.getBoundingClientRect();
+    activePanel.style.animation = "";
+    document.getElementById("cardType").value = type;
+  }
+
+  /* ── Stars helper ── */
+  function stars(n) {
+    const full  = Math.floor(n);
+    const half  = n - full >= 0.5 ? "½" : "";
+    return "★".repeat(full) + half;
+  }
+
+  /* ── Animate probability ring ── */
+  function animateRing(pct) {
+    const CIRC = 2 * Math.PI * 70; // 439.8
+    const offset = CIRC - (pct / 100) * CIRC;
+    const ring = document.getElementById("ringProgress");
+    ring.style.strokeDasharray  = CIRC;
+    ring.style.strokeDashoffset = CIRC;
+    // force reflow
+    ring.getBoundingClientRect();
+    ring.style.strokeDashoffset = offset;
+
+    // Count-up number
+    let current = 0;
+    const step = pct / 80;
+    const counter = setInterval(() => {
+      current = Math.min(current + step, pct);
+      document.getElementById("ringPct").textContent = Math.round(current) + "%";
+      if (current >= pct) clearInterval(counter);
+    }, 16);
+  }
+
+
+
+  /* ── Main prediction function ── */
+  async function runPrediction() {
+    const card    = document.getElementById("cardType").value;
+    const fName   = document.getElementById("firstName").value.trim();
+    const lName   = document.getElementById("lastName").value.trim();
+    const amount  = 600; // Default amount since user cannot enter it at this stage
+    const age     = parseInt(document.getElementById("patientAge").value) || 30;
+    const policy  = document.getElementById("policyType").value;
+    const diag    = document.getElementById("diagnosis").value;
+    const residentId = document.getElementById("residentId").value;
+    const prev    = 1;
+
+    // Validation: Mandatory fields
+    const cardNum = document.getElementById("cardNumber").value;
+    if (!card || !fName || !lName || !residentId || !cardNum || !age || !policy || !diag) {
+      alert("Please fill all the field as mandated");
+      return;
+    }
+
+    // Validation: Card - Policy matching
+    if (card === "A" && policy !== "Premium") {
+      alert("Please choose correct category (Premium policy required for Card A)");
+      return;
+    }
+    if (card === "B" && policy !== "Standard") {
+      alert("Please choose correct category (Standard policy required for Card B)");
+      return;
+    }
+    if (card === "C" && policy !== "Basic") {
+      alert("Please choose correct category (Basic policy required for Card C)");
+      return;
+    }
+
+    // Name & ID specific validation
+    if (!/^[a-zA-Z\s]+$/.test(fName) || !/^[a-zA-Z\s]+$/.test(lName)) {
+      alert("Please enter valid Names (characters only).");
+      return;
+    }
+    if (!/^\d{7}$/.test(residentId)) {
+      alert("Please enter a valid 7-digit Resident ID Number.");
+      return;
+    }
+
+    // Loading state
+    document.getElementById("btnText").style.display   = "none";
+    document.getElementById("spinner").style.display   = "inline-block";
+    document.getElementById("btnPredict").disabled = true;
+
+    try {
+      const res  = await fetch("/predict", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({
+          card_type:       card,
+          claim_amount:    amount,
+          age:             age,
+          policy_type:     policy,
+          diagnosis:       diag,
+          previous_claims: prev,
+          resident_id:     residentId,
+          policy_num:      document.getElementById("cardNumber").value,
+        }),
+      });
+      const data = await res.json();
+
+      if (data.error) { alert("Error: " + data.error); return; }
+
+      // ── Render Result ── //
+      const prob     = data.approval_probability;
+      const eligible = data.eligible;
+      const hosp     = data.hospital;
+
+      // Hide placeholder, show result
+      document.getElementById("resultPlaceholder").style.display = "none";
+      const rc = document.getElementById("resultCard");
+      rc.style.display = "block";
+      rc.style.animation = "none";
+      rc.getBoundingClientRect();
+      rc.style.animation = "";
+
+      // Ring
+      animateRing(prob);
+
+      // Status bar
+      const bar = document.getElementById("statusBar");
+      bar.className = "status-bar " + (eligible ? "eligible" : "ineligible");
+      document.getElementById("statusIcon").textContent = eligible ? "✅" : "❌";
+      document.getElementById("statusMsg").textContent  = data.result_message.replace(/^[✅❌]\s*/,"");
+
+
+
+      // Info strip
+      const cardNames = { "A": "Premium", "B": "Standard", "C": "Basic" };
+      document.getElementById("infoStrip").innerHTML = `
+        <div class="info-chip">💳 <strong>${cardNames[card] || card}</strong></div>
+        <div class="info-chip">👤 Patient <strong>${fName} ${lName}</strong></div>
+        <div class="info-chip">🆔 Resident ID <strong>${residentId}</strong></div>
+        <div class="info-chip">📋 <strong>${policy}</strong></div>
+        <div class="info-chip">🔬 <strong>${diag.charAt(0).toUpperCase()+diag.slice(1)}</strong></div>
+      `;
+
+      // Scroll to result on mobile
+      if(window.innerWidth < 880) {
+        rc.scrollIntoView({behavior:"smooth", block:"start"});
+      }
+
+    } catch(err) {
+      alert("Network error. Make sure Flask is running on port 5000.");
+      console.error(err);
+    } finally {
+      document.getElementById("btnText").style.display  = "inline";
+      document.getElementById("spinner").style.display  = "none";
+      document.getElementById("btnPredict").disabled= false;
+    }
+  }
+
+  /* ── Reset form ── */
+  function resetForm() {
+    document.getElementById("resultCard").style.display       = "none";
+    document.getElementById("resultPlaceholder").style.display = "block";
+    document.getElementById("predictionForm").reset();
+    selectedCard = "";
+    ALL_HOSP_ORDER.forEach(t => {
+      document.getElementById("pill-"+t).classList.remove("tab-active-A","tab-active-B","tab-active-C");
+      document.getElementById("panel-"+t).classList.remove("show");
+    });
+    document.getElementById("cardType").value = "";
+  }
+
+  /* ── Inject user name from session via meta tag ── */
+  (function() {
+    const meta = document.querySelector('meta[name="user-name"]');
+    if(meta) {
+      document.getElementById("navName").textContent = meta.content;
+    }
+  })();
+</script>
+
+<!-- Inject user name from Flask session -->
+<meta name="user-name" content="{{ user.name }}" />
+<script>
+  (function() {
+    const m = document.querySelector('meta[name="user-name"]');
+    if(m && m.content) {
+      const el = document.getElementById("navName");
+      el.textContent = m.content;
+      const initials = m.content.split(" ").map(w=>w[0]).join("").substring(0,2).toUpperCase();
+      document.getElementById("navAvatar").textContent = initials || "P";
+    }
+  })();
+</script>
+
+</body>
+</html>

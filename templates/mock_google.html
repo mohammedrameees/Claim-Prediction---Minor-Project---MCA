@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in - Google Accounts</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', arial, sans-serif;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: #202124;
+        }
+
+        .login-card {
+            width: 450px;
+            padding: 48px 40px 36px;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            .login-card { border: none; width: 100%; }
+        }
+
+        .google-logo {
+            width: 75px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 8px;
+        }
+
+        p {
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 15px;
+            font-size: 16px;
+            border: 1px solid #dadce0;
+            border-radius: 4px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: #1a73e8;
+            border-width: 2px;
+            padding: 12px 14px;
+        }
+
+        .forgot {
+            color: #1a73e8;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 8px;
+            display: inline-block;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        .create-account {
+            color: #1a73e8;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-next {
+            background-color: #1a73e8;
+            color: #fff;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-next:hover {
+            background-color: #1b66c9;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.302), 0 1px 3px 1px rgba(60,64,67,0.149);
+        }
+
+        .notice {
+            font-size: 14px;
+            color: #5f6368;
+            text-align: left;
+            margin-bottom: 40px;
+            line-height: 1.4;
+        }
+
+        .alert-demo {
+            background: #fef7e0;
+            border: 1px solid #f9ab00;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 24px;
+            text-align: left;
+            color: #3c4043;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" class="google-logo">
+        <h1>Sign in</h1>
+        <p>Use your Google Account</p>
+
+        <div class="alert-demo">
+            <strong>Demo Mode:</strong> Since no real Google API credentials are provided, this is a simulated verification page for the Dhamani Insurance Platform.
+        </div>
+
+        <form action="/auth" method="GET">
+            <div class="input-group">
+                <input type="email" placeholder="Email or phone" required value="ahmed.rashidi@gmail.com">
+                <span class="forgot">Forgot email?</span>
+            </div>
+
+            <div class="notice">
+                To continue, Google will share your name, email address, language preference, and profile picture with <strong>Dhamani Insurance Platform</strong>.
+            </div>
+
+            <div class="footer-links">
+                <span class="create-account">Create account</span>
+                <button type="submit" class="btn-next">Next</button>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

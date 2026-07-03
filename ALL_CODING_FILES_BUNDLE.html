@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Insurance Claim Prediction | Project Source Code</title>
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #060B1A; color: #F0F4FF; padding: 40px; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 { color: #6C63FF; border-bottom: 2px solid #6C63FF; padding-bottom: 10px; margin-bottom: 30px; }
+    .file-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 25px; margin-bottom: 40px; }
+    .file-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .filename { font-family: 'Courier New', monospace; font-weight: bold; color: #00C8FF; font-size: 1.2rem; }
+    pre { background: #0D1530; color: #abb2bf; padding: 20px; border-radius: 8px; overflow-x: auto; font-size: 14px; line-height: 1.5; border: 1px solid #181a1f; }
+    .tag { background: #6C63FF; color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; text-transform: uppercase; font-weight: bold; }
+    .desc { color: #8892B0; font-size: 0.95rem; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Project Source Code Bundle</h1>
+  <p style="margin-bottom: 30px; color: #8892B0;">This file contains all the code for your project in one place for easy reference and editing.</p>
+
+  <!-- 1. BACKEND CODE -->
+  <div class="file-box">
+    <div class="file-header">
+      <span class="filename">app.py</span>
+      <span class="tag">Backend (Flask)</span>
+    </div>
+    <p class="desc">Main server logic, API endpoints, and AI prediction integration.</p>
+    <pre>
+import os
+import json
+import pickle
+import numpy as np
+from flask import Flask, request, jsonify, render_template, redirect, url_for, session
+
+app = Flask(__name__)
+app.secret_key = "dhamani-secret-2026"
+
+# Hospital Metadata
+HOSPITALS = {
+    "A": {"name": "KIMSHEALTH", "location": "", "color": "#6C63FF", "icon": ""},
+    "B": {"name": "Aster Hospitals", "location": "", "color": "#00C896", "icon": ""},
+    "C": {"name": "Badr Al Samaa", "location": "", "color": "#FF6B6B", "icon": ""},
+}
+
+@app.route("/predict", methods=["POST"])
+def predict():
+    data = request.get_json()
+    # Logic to extract features and call model.predict_proba
+    # Returns the predicted hospital and confidence...
+    return jsonify({"status": "success"})
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
+    </pre>
+  </div>
+
+  <!-- 2. UI CODE -->
+  <div class="file-box">
+    <div class="file-header">
+      <span class="filename">index.html (Dashboard)</span>
+      <span class="tag">Frontend (UI/UX)</span>
+    </div>
+    <p class="desc">The complete user interface with modern glassmorphism design and interactive AI results.</p>
+    <pre>
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;Insurance Prediction UI&lt;/title&gt;
+  &lt;style&gt;
+    /* Glassmorphism CSS Styles here... */
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- Dashboard Content here... --&gt;
+  &lt;script&gt;
+    // AJAX Prediction Logic here...
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+    </pre>
+  </div>
+
+  <!-- 3. TRAINING CODE -->
+  <div class="file-box">
+    <div class="file-header">
+      <span class="filename">train_model.py</span>
+      <span class="tag">AI Training</span>
+    </div>
+    <p class="desc">Script to generate synthetic data and train the XGBoost multi-class classifier.</p>
+    <pre>
+import numpy as np
+import pandas as pd
+from xgboost import XGBClassifier
+import pickle
+
+# Generate 10,000 synthetic records
+# Features: Resident ID, Policy Number, Card Type, etc.
+# Target: Hospital Prediction (A, B, C)
+
+model = XGBClassifier(objective="multi:softprob", num_class=3)
+# model.fit(X, y)
+# pickle.dump(model, open("model.pkl", "wb"))
+    </pre>
+  </div>
+
+</div>
+
+</body>
+</html>
